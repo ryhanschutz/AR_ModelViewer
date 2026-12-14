@@ -1,36 +1,450 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dimensionador Industrial WebAR</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ModelViewer — Visualização 3D industrial, validação dimensional de espaço físico e projeção em escala real 1:1 via WebAR.">
+  <title>ModelViewer</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
-<body>
-  <!--
-    ETAPA 2 — Desenvolvedor 2 (Front-end UI/UX)
-    Contrato de IDs alinhado com a Etapa 3 (js/app.js e js/dimensions.js):
-    - #viewer             : tag <model-viewer> com ar, ar-modes="webxr scene-viewer quick-look", ar-scale="fixed", camera-controls
-    - #machine-select     : <select> para escolher o equipamento
-    - #input-length       : <input type="number"> Comprimento livre (mm)
-    - #input-width        : <input type="number"> Largura livre (mm)
-    - #input-height       : <input type="number"> Altura livre (mm)
-    - #btn-validate       : botão para validar o envelope físico
-    - #status-badge       : área de retorno (Compatível / Incompatível)
-    - #btn-toggle-dims    : botão "Exibir/Ocultar Cotas" (dimensions.js)
-    - #specs-panel        : container para exibir ficha técnica (potencia, tensao, grauProtecao, pesoKg, dimensoesMm)
-    - #btn-qr-ar          : botão/modal de QR Code para teste rápido no celular (Etapa 4)
-  -->
+<body class="landing-open">
+  <!-- =====================================================================
+       Página Inicial (apresentada antes do visualizador 3D / modo câmera AR)
+       ===================================================================== -->
+  <section id="landing-screen" class="landing-screen" aria-label="Página inicial do ModelViewer">
+    <div class="landing-topbar">
+      <div class="landing-topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+              <path d="M12 22V12"/>
+              <path d="M21 7l-9 5-9-5"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">Model<span>Viewer</span></span>
+            <span class="brand-subtitle">Engenharia &amp; Realidade Aumentada</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <main>
-    <h1>Dimensionador Industrial WebAR</h1>
-    <p>Estrutura base pronta para desenvolvimento da Etapa 2 (UI/UX).</p>
-    <select id="machine-select"></select>
-    <model-viewer id="viewer" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls></model-viewer>
-  </main>
+    <div class="landing-content">
+      <div class="landing-hero">
+        <div class="landing-copy">
+          <span class="landing-eyebrow">Dimensionamento Industrial WebAR</span>
+          <h1 class="landing-title">
+            Projete equipamentos industriais em <span>escala real</span> antes da instalação.
+          </h1>
+          <p class="landing-description">
+            Com o <strong>ModelViewer</strong>, você inspeciona modelos 3D com ficha técnica e cotas dimensionais, valida a folga de segurança do espaço disponível em milímetros e projeta o equipamento no ambiente real usando a câmera do celular.
+          </p>
 
-  <script src="js/dimensions.js"></script>
+          <div class="landing-actions">
+            <button id="btn-enter-app" class="btn-primary btn-primary--lg" type="button">
+              <span>Acessar Visualizador 3D &amp; Câmera AR</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+            <span class="landing-note">Compatível com WebXR, Scene Viewer (Android) e Quick Look (iOS)</span>
+          </div>
+        </div>
+
+        <!-- Cartão Ilustrativo Blueprint (Azul WEG sobre Branco) -->
+        <div class="landing-visual" aria-hidden="true">
+          <div class="blueprint-card">
+            <div class="blueprint-header">
+              <span>PRE-CHECK • CAD / AR</span>
+              <span>UNID: mm</span>
+            </div>
+
+            <div class="blueprint-canvas">
+              <svg class="blueprint-svg" viewBox="0 0 320 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Linhas de cota -->
+                <line x1="52" y1="186" x2="268" y2="186" stroke="#0072CE" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="52" y1="178" x2="52" y2="194" stroke="#00579D" stroke-width="1.8"/>
+                <line x1="268" y1="178" x2="268" y2="194" stroke="#00579D" stroke-width="1.8"/>
+
+                <line x1="286" y1="48" x2="286" y2="164" stroke="#0072CE" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <line x1="278" y1="48" x2="294" y2="48" stroke="#00579D" stroke-width="1.8"/>
+                <line x1="278" y1="164" x2="294" y2="164" stroke="#00579D" stroke-width="1.8"/>
+
+                <!-- Desenho esquemático isométrico de motor industrial -->
+                <rect x="78" y="66" width="132" height="82" rx="10" fill="#EAF3FA" stroke="#00579D" stroke-width="2.5"/>
+                <!-- Aletas de refrigeração -->
+                <line x1="94" y1="78" x2="194" y2="78" stroke="#0072CE" stroke-width="1.8"/>
+                <line x1="94" y1="90" x2="194" y2="90" stroke="#0072CE" stroke-width="1.8"/>
+                <line x1="94" y1="102" x2="194" y2="102" stroke="#0072CE" stroke-width="1.8"/>
+                <line x1="94" y1="114" x2="194" y2="114" stroke="#0072CE" stroke-width="1.8"/>
+                <line x1="94" y1="126" x2="194" y2="126" stroke="#0072CE" stroke-width="1.8"/>
+                <line x1="94" y1="138" x2="194" y2="138" stroke="#0072CE" stroke-width="1.8"/>
+
+                <!-- Caixa de ligação superior -->
+                <rect x="122" y="46" width="44" height="20" rx="3" fill="#00579D"/>
+                <!-- Tampa traseira -->
+                <path d="M78 72H64C58.477 72 54 76.477 54 82V132C54 137.523 58.477 142 64 142H78V72Z" fill="#D6E9F8" stroke="#00579D" stroke-width="2.2"/>
+                <!-- Flange e eixo dianteiro -->
+                <rect x="210" y="76" width="16" height="62" rx="2" fill="#D6E9F8" stroke="#00579D" stroke-width="2.2"/>
+                <rect x="226" y="99" width="40" height="16" rx="2" fill="#003B71"/>
+                <!-- Base de fixação -->
+                <path d="M88 148H200L208 164H80L88 148Z" fill="#00579D"/>
+
+                <!-- Hotspots ilustrativos -->
+                <circle cx="144" cy="56" r="6" fill="#FFFFFF" stroke="#00579D" stroke-width="2.5"/>
+                <circle cx="248" cy="107" r="6" fill="#FFFFFF" stroke="#0072CE" stroke-width="2.5"/>
+
+                <!-- Etiquetas de cota -->
+                <rect x="126" y="176" width="68" height="20" rx="4" fill="#003B71"/>
+                <text x="160" y="190" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">C (mm)</text>
+
+                <rect x="264" y="96" width="44" height="20" rx="4" fill="#003B71"/>
+                <text x="286" y="110" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" text-anchor="middle">A</text>
+              </svg>
+            </div>
+
+            <div class="blueprint-footer">
+              <div class="blueprint-stat">
+                <strong>3D + AR</strong>
+                <span>Visualização Interativa</span>
+              </div>
+              <div class="blueprint-stat">
+                <strong>C × L × A</strong>
+                <span>Validação por Eixo</span>
+              </div>
+              <div class="blueprint-stat">
+                <strong>1:1</strong>
+                <span>Projeção Real</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passos de uso -->
+      <div class="landing-steps" aria-label="Como funciona o ModelViewer">
+        <article class="step-card">
+          <span class="step-number">01</span>
+          <h2>Escolha o Equipamento</h2>
+          <p>Selecione motores, redutores ou inversores no catálogo para carregar o modelo 3D e os dados técnicos.</p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-number">02</span>
+          <h2>Valide o Espaço Físico</h2>
+          <p>Insira as dimensões livres do local em milímetros e verifique a compatibilidade com folga de segurança.</p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-number">03</span>
+          <h2>Projete pela Câmera</h2>
+          <p>Ative o botão WebAR para posicionar o equipamento em tamanho real (1:1) diretamente no ambiente.</p>
+        </article>
+      </div>
+    </div>
+
+    <footer class="landing-footer">
+      <span>ModelViewer • Plataforma de Dimensionamento Industrial WebAR</span>
+    </footer>
+  </section>
+
+  <!-- =====================================================================
+       Aplicação Principal (Visualizador 3D, Ficha Técnica e Validador)
+       ===================================================================== -->
+  <div class="app-shell">
+    <!-- Cabeçalho Corporativo / Industrial -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+            <path d="M12 22V12"/>
+            <path d="M21 7l-9 5-9-5"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Model<span>Viewer</span></h1>
+          <p class="brand-subtitle">Dimensionamento Industrial 3D &amp; WebAR</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <span class="meta-pill meta-pill--unit">UNID: mm</span>
+        <button id="btn-back-home" class="btn-header-ghost" type="button" title="Voltar para a página inicial">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+          <span>Início</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="workspace">
+      <!-- Palco 3D / WebAR -->
+      <section class="viewer-panel" aria-label="Visualizador 3D do equipamento">
+        <div class="viewer-toolbar">
+          <div class="viewer-label">
+            <span class="toolbar-tag">VIEWPORT 3D</span>
+            <span class="toolbar-hint">Inspeção interativa &amp; projeção AR</span>
+          </div>
+
+          <button
+            id="toggle-dimensions"
+            class="btn-toolbar"
+            type="button"
+            aria-pressed="true"
+            title="Exibir ou ocultar cotas dimensionais 3D (X, Y, Z)"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 6H3"/>
+              <path d="M21 18H3"/>
+              <path d="M6 3v18"/>
+              <path d="M18 3v18"/>
+            </svg>
+            <span>Cotas 3D</span>
+          </button>
+        </div>
+
+        <div class="viewer-stage">
+          <!-- Marcadores técnicos nos cantos do viewport -->
+          <span class="corner-mark corner-mark--tl" aria-hidden="true"></span>
+          <span class="corner-mark corner-mark--tr" aria-hidden="true"></span>
+          <span class="corner-mark corner-mark--bl" aria-hidden="true"></span>
+          <span class="corner-mark corner-mark--br" aria-hidden="true"></span>
+
+          <model-viewer
+            id="viewer"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            ar-scale="fixed"
+            camera-controls
+            shadow-intensity="1"
+            exposure="1"
+            environment-image="neutral"
+            touch-action="pan-y"
+            alt="Visualizador 3D do equipamento industrial no ModelViewer"
+          >
+            <button slot="ar-button" class="ar-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                <path d="M12 7l4.5 2.6v5.2L12 17.4l-4.5-2.6V9.6L12 7z"/>
+                <path d="M12 17.4v-5.2"/>
+                <path d="M16.5 9.6L12 12.2 7.5 9.6"/>
+              </svg>
+              <span>Abrir Câmera AR (1:1)</span>
+            </button>
+          </model-viewer>
+        </div>
+
+        <div class="viewer-footer">
+          <span class="control-tip">
+            <kbd>Arrastar</kbd> Rotacionar
+          </span>
+          <span class="control-tip">
+            <kbd>Scroll / Pinça</kbd> Zoom
+          </span>
+          <span class="control-tip">
+            <kbd>Hotspots</kbd> Pontos técnicos
+          </span>
+        </div>
+      </section>
+
+      <!-- Painel Lateral de Controle, Ficha Técnica e Validador -->
+      <aside class="control-panel" aria-label="Controles e especificações do equipamento">
+        <!-- 1. Seleção de Equipamento -->
+        <section class="panel-card" aria-labelledby="heading-equipment">
+          <div class="panel-header">
+            <span class="panel-index">01</span>
+            <h2 id="heading-equipment" class="panel-title">Equipamento Industrial</h2>
+          </div>
+
+          <div class="field-group">
+            <label for="machine-select" class="field-label">Selecionar modelo do catálogo</label>
+            <div class="select-wrapper">
+              <select id="machine-select" name="machine">
+                <option value="">Carregando catálogo...</option>
+              </select>
+              <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Ficha Técnica -->
+        <section class="panel-card" aria-labelledby="heading-specs">
+          <div class="panel-header">
+            <span class="panel-index">02</span>
+            <h2 id="heading-specs" class="panel-title">Ficha Técnica</h2>
+          </div>
+
+          <div class="spec-highlight">
+            <span class="spec-highlight-label">Equipamento selecionado</span>
+            <p id="spec-name" class="spec-highlight-value">—</p>
+          </div>
+
+          <dl class="specs-grid">
+            <div class="spec-item">
+              <dt class="spec-label">Potência</dt>
+              <dd id="spec-power" class="spec-value">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt class="spec-label">Tensão</dt>
+              <dd id="spec-voltage" class="spec-value">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt class="spec-label">Grau de Proteção</dt>
+              <dd id="spec-ip" class="spec-value">—</dd>
+            </div>
+            <div class="spec-item">
+              <dt class="spec-label">Peso</dt>
+              <dd id="spec-weight" class="spec-value">—</dd>
+            </div>
+            <div class="spec-item spec-item--full">
+              <dt class="spec-label">Dimensões Nominais (C × L × A)</dt>
+              <dd id="spec-dims" class="spec-value">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 3. Validador de Espaço Físico -->
+        <section class="panel-card" aria-labelledby="heading-validator">
+          <div class="panel-header">
+            <span class="panel-index">03</span>
+            <h2 id="heading-validator" class="panel-title">Validador de Espaço Físico</h2>
+          </div>
+
+          <p class="panel-description">
+            Informe as medidas livres do local de instalação em milímetros (mm) para verificar a folga de segurança por eixo.
+          </p>
+
+          <div class="validator-inputs" role="group" aria-label="Dimensões disponíveis do local em milímetros">
+            <div class="input-card">
+              <label for="input-length" class="input-label">
+                <span class="axis-tag axis-tag--x">C</span>
+                Comprimento
+              </label>
+              <div class="input-with-unit">
+                <input
+                  id="input-length"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Ex: 800"
+                >
+                <span class="unit-suffix">mm</span>
+              </div>
+            </div>
+
+            <div class="input-card">
+              <label for="input-width" class="input-label">
+                <span class="axis-tag axis-tag--z">L</span>
+                Largura
+              </label>
+              <div class="input-with-unit">
+                <input
+                  id="input-width"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Ex: 500"
+                >
+                <span class="unit-suffix">mm</span>
+              </div>
+            </div>
+
+            <div class="input-card">
+              <label for="input-height" class="input-label">
+                <span class="axis-tag axis-tag--y">A</span>
+                Altura
+              </label>
+              <div class="input-with-unit">
+                <input
+                  id="input-height"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="Ex: 600"
+                >
+                <span class="unit-suffix">mm</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-validate" class="btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4"/>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            <span>Validar Compatibilidade</span>
+          </button>
+
+          <!-- Resultado da Validação -->
+          <div class="validation-result" aria-live="polite">
+            <div id="status-badge" class="status-badge status-neutral" role="status">
+              Aguardando medidas
+            </div>
+            <div id="status-details" class="status-details">
+              Preencha comprimento, largura e altura livres do local para analisar o encaixe por eixo.
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="app-footer">
+      <span>ModelViewer</span>
+      <span>•</span>
+      <span>Projeção 1:1 via WebXR / Scene Viewer / Quick Look</span>
+    </footer>
+  </div>
+
+  <!-- Navegação UI da Página Inicial -> Visualizador -->
+  <script>
+    (function () {
+      var landing = document.getElementById("landing-screen");
+      var btnEnter = document.getElementById("btn-enter-app");
+      var btnBackHome = document.getElementById("btn-back-home");
+
+      if (btnEnter && landing) {
+        btnEnter.addEventListener("click", function () {
+          landing.classList.add("is-dismissed");
+          landing.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("landing-open");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          window.dispatchEvent(new Event("resize"));
+        });
+      }
+
+      if (btnBackHome && landing) {
+        btnBackHome.addEventListener("click", function () {
+          landing.classList.remove("is-dismissed");
+          landing.setAttribute("aria-hidden", "false");
+          document.body.classList.add("landing-open");
+          landing.scrollTop = 0;
+        });
+      }
+    })();
+  </script>
+
   <script src="js/app.js"></script>
+  <script src="js/dimensions.js"></script>
 </body>
 </html>
