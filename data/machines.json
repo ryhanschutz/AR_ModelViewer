@@ -3,8 +3,8 @@
   "equipamentos": [
     {
       "id": "weg-w50-400",
-      "nome": "Motor Elétrico WEG W50 (Carcaça 400)",
-      "categoria": "Motor Elétrico de Alta Potência",
+      "nome": "Motor Elétrico WEG W50 (Carcaça 400 L/K — B3T)",
+      "categoria": "Motor Elétrico de Alta/Média Tensão",
       "modeloGlb": "assets/models/motor_w50.glb",
       "imagem": "assets/images/motor_w50.png",
       "potencia": "400 kW (550 cv)",
@@ -12,8 +12,8 @@
       "grauProtecao": "IP55 (TEFC Ferro Fundido)",
       "pesoKg": 2450,
       "dimensoesMm": {
-        "comprimento": 1649,
-        "largura": 1430,
+        "comprimento": 2111,
+        "largura": 850,
         "altura": 1226
       },
       "hotspots": [
@@ -42,18 +42,18 @@
     },
     {
       "id": "weg-plc300",
-      "nome": "Controlador Lógico Programável WEG PLC300",
+      "nome": "Controlador Lógico Programável WEG PLC300 (c/ IHM)",
       "categoria": "Automação e Controle (CLP)",
       "modeloGlb": "assets/models/plc300.glb",
       "imagem": "assets/images/plc300.png",
       "potencia": "24 Vcc (Consumo máx. 15 W)",
       "tensao": "24 Vcc (Fonte Chaveada)",
       "grauProtecao": "IP20 (Montagem Trilho DIN)",
-      "pesoKg": 0.85,
+      "pesoKg": 0.6,
       "dimensoesMm": {
-        "comprimento": 57,
-        "largura": 215,
-        "altura": 191
+        "comprimento": 105,
+        "largura": 180,
+        "altura": 110
       },
       "hotspots": [
         {
@@ -81,14 +81,14 @@
     },
     {
       "id": "weg-ssw900",
-      "nome": "Soft-Starter Industrial WEG SSW900",
+      "nome": "Soft-Starter Industrial WEG SSW900 (Tamanho A)",
       "categoria": "Partida Suave de Motores",
       "modeloGlb": "assets/models/ssw900.glb",
       "imagem": "assets/images/ssw900.png",
-      "potencia": "22 kW (30 cv / 45 A)",
+      "potencia": "10 A a 30 A (Frame A)",
       "tensao": "220–575 V Trifásico",
       "grauProtecao": "IP20 / NEMA 1",
-      "pesoKg": 3.8,
+      "pesoKg": 1.93,
       "dimensoesMm": {
         "comprimento": 203,
         "largura": 127,
