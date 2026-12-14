@@ -1,0 +1,119 @@
+{
+  "folgaSegurancaMm": 100,
+  "equipamentos": [
+    {
+      "id": "weg-w22-160m",
+      "nome": "Motor Elétrico WEG W22 IR3 Premium (160M)",
+      "categoria": "Motor Elétrico Trifásico",
+      "modeloGlb": "assets/models/motor_w22.glb",
+      "potencia": "15 kW (20 cv)",
+      "tensao": "220/380 V (60 Hz)",
+      "grauProtecao": "IP55",
+      "pesoKg": 128,
+      "dimensoesMm": {
+        "comprimento": 620,
+        "largura": 330,
+        "altura": 420
+      },
+      "hotspots": [
+        {
+          "id": "eixo-dianteiro",
+          "titulo": "Ponta de Eixo",
+          "descricao": "Eixo em aço ABNT 1045 (Ø 42 mm) com chaveta paralela para acoplamento.",
+          "posicao": "0.0 0.16 0.28",
+          "normal": "0 0 1"
+        },
+        {
+          "id": "caixa-ligacao",
+          "titulo": "Caixa de Ligação",
+          "descricao": "Alojamento superior rotacionável de 90° em 90° com 6 terminais.",
+          "posicao": "0.0 0.39 0.01",
+          "normal": "0 1 0"
+        },
+        {
+          "id": "pes-fixacao",
+          "titulo": "Base / Pés de Fixação",
+          "descricao": "Furação padrão IEC 160M para chumbamento na base metálica.",
+          "posicao": "0.13 0.02 0.0",
+          "normal": "1 0 0"
+        }
+      ]
+    },
+    {
+      "id": "cestari-redutor-h4",
+      "nome": "Redutor Industrial Cestari Helicoidal",
+      "categoria": "Redutor de Velocidade",
+      "modeloGlb": "assets/models/redutor_cestari.glb",
+      "potencia": "11 kW (Torque 1.450 Nm)",
+      "tensao": "Mecânico (Acoplamento IEC)",
+      "grauProtecao": "IP65 (Vedação Retentor)",
+      "pesoKg": 96,
+      "dimensoesMm": {
+        "comprimento": 480,
+        "largura": 360,
+        "altura": 440
+      },
+      "hotspots": [
+        {
+          "id": "eixo-saida",
+          "titulo": "Eixo de Saída",
+          "descricao": "Eixo maciço de alto torque (Ø 60 mm) com chaveta para acionamento de carga.",
+          "posicao": "0.22 0.28 0.03",
+          "normal": "1 0 0"
+        },
+        {
+          "id": "visor-oleo",
+          "titulo": "Visor de Nível de Óleo",
+          "descricao": "Inspeção visual rápida de lubrificante sintético ISO VG 320.",
+          "posicao": "0.0 0.115 0.165",
+          "normal": "0 0 1"
+        },
+        {
+          "id": "bujão-respiro",
+          "titulo": "Bujão de Respiro",
+          "descricao": "Válvula superior para alívio de pressão interna térmica.",
+          "posicao": "0.0 0.44 0.0",
+          "normal": "0 1 0"
+        }
+      ]
+    },
+    {
+      "id": "weg-cfw11-d",
+      "nome": "Inversor de Frequência WEG CFW11",
+      "categoria": "Acionamento e Controle",
+      "modeloGlb": "assets/models/inversor_cfw.glb",
+      "potencia": "18,5 kW (25 cv)",
+      "tensao": "380-480 V Trifásico",
+      "grauProtecao": "IP20 / NEMA 1",
+      "pesoKg": 24,
+      "dimensoesMm": {
+        "comprimento": 300,
+        "largura": 270,
+        "altura": 490
+      },
+      "hotspots": [
+        {
+          "id": "ihm-frontal",
+          "titulo": "IHM Gráfica",
+          "descricao": "Interface Homem-Máquina destacável com display LCD e teclas de parametrização.",
+          "posicao": "0.0 0.36 0.145",
+          "normal": "0 0 1"
+        },
+        {
+          "id": "bornes-potencia",
+          "titulo": "Bornes de Potência",
+          "descricao": "Conexão inferior de entrada (R/S/T) e saída para o motor (U/V/W).",
+          "posicao": "0.0 0.06 0.13",
+          "normal": "0 0 1"
+        },
+        {
+          "id": "dissipador-traseiro",
+          "titulo": "Dissipador e Ventilação",
+          "descricao": "Bloco aletado traseiro com exaustão superior (requer folga mínima de 100 mm).",
+          "posicao": "0.0 0.49 -0.02",
+          "normal": "0 1 0"
+        }
+      ]
+    }
+  ]
+}

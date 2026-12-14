@@ -1,0 +1,8 @@
+# Arquivos temporários de sistema operacional e editores
+Thumbs.db
+.DS_Store
+Desktop.ini
+*.log
+
+# Skills locais (não enviar para o repositório da avaliação)
+.claude/

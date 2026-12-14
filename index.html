@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimensionador Industrial WebAR</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+  <!--
+    ETAPA 2 — Desenvolvedor 2 (Front-end UI/UX)
+    Contrato de IDs alinhado com a Etapa 3 (js/app.js e js/dimensions.js):
+    - #viewer             : tag <model-viewer> com ar, ar-modes="webxr scene-viewer quick-look", ar-scale="fixed", camera-controls
+    - #machine-select     : <select> para escolher o equipamento
+    - #input-length       : <input type="number"> Comprimento livre (mm)
+    - #input-width        : <input type="number"> Largura livre (mm)
+    - #input-height       : <input type="number"> Altura livre (mm)
+    - #btn-validate       : botão para validar o envelope físico
+    - #status-badge       : área de retorno (Compatível / Incompatível)
+    - #btn-toggle-dims    : botão "Exibir/Ocultar Cotas" (dimensions.js)
+    - #specs-panel        : container para exibir ficha técnica (potencia, tensao, grauProtecao, pesoKg, dimensoesMm)
+    - #btn-qr-ar          : botão/modal de QR Code para teste rápido no celular (Etapa 4)
+  -->
+
+  <main>
+    <h1>Dimensionador Industrial WebAR</h1>
+    <p>Estrutura base pronta para desenvolvimento da Etapa 2 (UI/UX).</p>
+    <select id="machine-select"></select>
+    <model-viewer id="viewer" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls></model-viewer>
+  </main>
+
+  <script src="js/dimensions.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
