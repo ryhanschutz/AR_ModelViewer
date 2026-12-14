@@ -2,14 +2,13 @@
  * ETAPA 3 — Desenvolvedor 3 (JavaScript & Lógica)
  * Responsabilidades:
  * 1. Carregar data/machines.json via fetch() e popular #machine-select.
- * 2. Atualizar src do #viewer, ficha técnica (#specs-panel) e hotspots 3D.
+ * 2. Atualizar src do #viewer, ficha técnica (#spec-*) e hotspots 3D.
  * 3. Implementar o Validador de Envelope Físico (#input-length, #input-width, #input-height)
- *    somando a folga de segurança (folgaSegurancaMm) e atualizando #status-badge.
+ *    somando a folga de segurança (folgaSegurancaMm) e atualizando #status-badge e #status-details.
  */
 
-
-// Folga mínima recomendada (em mm) para ventilação e acesso de manutenção
-const SAFETY_MARGIN_MM = 100;
+// Valor padrão de fallback caso folgaSegurancaMm não venha no JSON
+let safetyMarginMm = 100;
 
 let machinesCatalog = [];
 let currentMachine = null;
@@ -33,7 +32,7 @@ const dom = {
 };
 
 /**
- * Carrega o catálogo de máquinas a partir de data/machines.json via fetch().
+ * Carrega o catálogo técnico a partir de data/machines.json via fetch().
  */
 async function initApp() {
   try {
@@ -42,15 +41,31 @@ async function initApp() {
       throw new Error(`Erro HTTP ao carregar catálogo: ${response.status}`);
     }
 
-    machinesCatalog = await response.json();
-    populateMachineSelector(machinesCatalog);
+    const data = await response.json();
 
-    if (machinesCatalog.length > 0) {
-      selectMachine(machinesCatalog[0].id);
+    // Suporta tanto o formato objeto ({ folgaSegurancaMm, equipamentos }) quanto array direto
+    if (Array.isArray(data)) {
+      machinesCatalog = data;
+    } else {
+      machinesCatalog = Array.isArray(data.equipamentos) ? data.equipamentos : [];
+      if (typeof data.folgaSegurancaMm === "number" && data.folgaSegurancaMm >= 0) {
+        safetyMarginMm = data.folgaSegurancaMm;
+      }
     }
+
+    if (machinesCatalog.length === 0) {
+      throw new Error("Nenhum equipamento encontrado em data/machines.json.");
+    }
+
+    populateMachineSelector(machinesCatalog);
+    selectMachine(machinesCatalog[0].id);
   } catch (error) {
     console.error("Falha ao carregar data/machines.json:", error);
-    setStatusUI("neutral", "Erro no catálogo", "Não foi possível carregar data/machines.json.");
+    setStatusUI(
+      "neutral",
+      "Erro no catálogo",
+      "Não foi possível carregar data/machines.json. Abra o projeto via servidor local (Live Server ou http.server)."
+    );
   }
 }
 
@@ -92,7 +107,7 @@ function selectMachine(machineId) {
 }
 
 /**
- * Preenche os campos da ficha técnica na interface.
+ * Preenche os campos da ficha técnica no painel lateral.
  */
 function updateTechSpecs(machine) {
   const { comprimento, largura, altura } = machine.dimensoesMm;
@@ -108,8 +123,18 @@ function updateTechSpecs(machine) {
 }
 
 /**
+ * Remove acentos e caracteres especiais para gerar nomes de slot seguros.
+ */
+function sanitizeSlotId(rawId, fallbackIndex) {
+  return String(rawId || fallbackIndex)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9_-]/g, "-");
+}
+
+/**
  * Remove hotspots técnicos anteriores e cria os novos no <model-viewer>.
- * Usa a classe .hotspot-tech para não afetar as cotas de dimensions.js.
+ * Usa a classe .hotspot-tech para não interferir nas cotas de dimensions.js.
  */
 function renderTechHotspots(hotspots) {
   if (!dom.viewer) return;
@@ -117,18 +142,47 @@ function renderTechHotspots(hotspots) {
   dom.viewer.querySelectorAll(".hotspot-tech").forEach((el) => el.remove());
 
   hotspots.forEach((spot, index) => {
+    const safeId = sanitizeSlotId(spot.id, index);
+    const coords = spot.posicao || spot.position || "0 0 0";
+
     const button = document.createElement("button");
     button.className = "hotspot hotspot-tech";
-    button.setAttribute("slot", `hotspot-tech-${spot.id || index}`);
-    button.setAttribute("data-position", spot.position);
+    button.setAttribute("slot", `hotspot-tech-${safeId}`);
+    button.setAttribute("data-position", coords);
     button.setAttribute("data-normal", spot.normal || "0 1 0");
     button.setAttribute("type", "button");
+    button.setAttribute("aria-label", spot.titulo || `Ponto técnico ${index + 1}`);
+    button.setAttribute("aria-expanded", "false");
 
     const annotation = document.createElement("div");
     annotation.className = "hotspot-annotation";
-    annotation.innerHTML = `<strong>${spot.titulo}</strong><br>${spot.descricao}`;
 
+    const titleEl = document.createElement("strong");
+    titleEl.textContent = spot.titulo || "Componente";
+
+    const descEl = document.createElement("p");
+    descEl.textContent = spot.descricao || "";
+
+    annotation.appendChild(titleEl);
+    annotation.appendChild(descEl);
     button.appendChild(annotation);
+
+    // Permite abrir/fechar o cartão do hotspot por toque (mobile) ou clique
+    button.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const willOpen = !button.classList.contains("active");
+
+      dom.viewer.querySelectorAll(".hotspot-tech").forEach((other) => {
+        other.classList.remove("active");
+        other.setAttribute("aria-expanded", "false");
+      });
+
+      if (willOpen) {
+        button.classList.add("active");
+        button.setAttribute("aria-expanded", "true");
+      }
+    });
+
     dom.viewer.appendChild(button);
   });
 }
@@ -146,7 +200,7 @@ function hasDimensionInputs() {
 
 /**
  * Validador de Envelope Físico:
- * Compara o espaço disponível (C × L × A) contra (dimensão da máquina + SAFETY_MARGIN_MM).
+ * Compara o espaço livre (C × L × A) contra (dimensão da máquina + safetyMarginMm).
  */
 function validatePhysicalEnvelope() {
   if (!currentMachine) return;
@@ -166,9 +220,9 @@ function validatePhysicalEnvelope() {
   const dims = currentMachine.dimensoesMm;
 
   const checks = [
-    { eixo: "Comprimento (X)", disponivel: availLength, necessario: dims.comprimento + SAFETY_MARGIN_MM },
-    { eixo: "Largura (Z)", disponivel: availWidth, necessario: dims.largura + SAFETY_MARGIN_MM },
-    { eixo: "Altura (Y)", disponivel: availHeight, necessario: dims.altura + SAFETY_MARGIN_MM }
+    { eixo: "Comprimento (C)", disponivel: availLength, necessario: dims.comprimento + safetyMarginMm },
+    { eixo: "Largura (L)", disponivel: availWidth, necessario: dims.largura + safetyMarginMm },
+    { eixo: "Altura (A)", disponivel: availHeight, necessario: dims.altura + safetyMarginMm }
   ];
 
   const exceeded = [];
@@ -177,7 +231,7 @@ function validatePhysicalEnvelope() {
   checks.forEach((item) => {
     const diff = item.disponivel - item.necessario;
     if (diff < 0) {
-      exceeded.push(`${item.eixo}: excede em ${Math.abs(diff)} mm`);
+      exceeded.push(`${item.eixo}: excede em ${Math.abs(diff)} mm (mín. ${item.necessario} mm)`);
     } else {
       margins.push(`${item.eixo}: +${diff} mm livre`);
     }
@@ -187,13 +241,13 @@ function validatePhysicalEnvelope() {
     setStatusUI(
       "compatible",
       "COMPATÍVEL",
-      `Cabe com folga de segurança (${SAFETY_MARGIN_MM} mm). Sobra: ${margins.join(" | ")}.`
+      `Cabe com folga de segurança (${safetyMarginMm} mm por eixo).\n${margins.join("\n")}`
     );
   } else {
     setStatusUI(
       "incompatible",
       "INCOMPATÍVEL",
-      `Espaço insuficiente (incluindo ${SAFETY_MARGIN_MM} mm de folga): ${exceeded.join(" | ")}.`
+      `Espaço insuficiente (incluindo ${safetyMarginMm} mm de folga):\n${exceeded.join("\n")}`
     );
   }
 }
@@ -211,7 +265,15 @@ function setStatusUI(state, badgeText, detailsText) {
   }
 }
 
-// Eventos
+// Fecha hotspots abertos ao clicar fora no visualizador
+dom.viewer?.addEventListener("click", () => {
+  dom.viewer.querySelectorAll(".hotspot-tech.active").forEach((el) => {
+    el.classList.remove("active");
+    el.setAttribute("aria-expanded", "false");
+  });
+});
+
+// Eventos principais
 dom.select?.addEventListener("change", (event) => selectMachine(event.target.value));
 dom.btnValidate?.addEventListener("click", validatePhysicalEnvelope);
 

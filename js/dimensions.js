@@ -1,11 +1,9 @@
 /**
  * ETAPA 3 — Desenvolvedor 3 (JavaScript & Lógica)
  * Responsabilidades:
- * - Implementar o controle do botão #btn-toggle-dims ("Exibir/Ocultar Cotas").
- * - Desenhar/exibir as cotas reais (X, Y, Z em mm) ao redor da bounding box do modelo 3D no #viewer.
+ * - Controlar o botão #toggle-dimensions ("Exibir/Ocultar Cotas 3D").
+ * - Calcular e posicionar as cotas reais (X, Y, Z em mm) na bounding box do modelo 3D no #viewer.
  */
-
-
 
 const viewerEl = document.getElementById("viewer");
 const toggleDimensionsBtn = document.getElementById("toggle-dimensions");
@@ -13,7 +11,7 @@ const toggleDimensionsBtn = document.getElementById("toggle-dimensions");
 let dimensionsVisible = true;
 
 /**
- * Cria os 3 hotspots de cota (X, Y, Z) dentro do <model-viewer> se ainda não existirem.
+ * Garante que os 3 hotspots de cota (X, Y, Z) existam dentro do <model-viewer>.
  */
 function ensureDimensionHotspots() {
   if (!viewerEl) return;
@@ -30,6 +28,28 @@ function ensureDimensionHotspots() {
       viewerEl.appendChild(btn);
     }
   });
+}
+
+/**
+ * Atualiza a posição e o texto de um hotspot de cota com segurança.
+ */
+function setDimensionHotspot(slotName, positionStr, labelText) {
+  const el = viewerEl.querySelector(`[slot="${slotName}"]`);
+  if (!el) return;
+
+  el.textContent = labelText;
+  el.setAttribute("data-position", positionStr);
+
+  if (typeof viewerEl.updateHotspot === "function") {
+    try {
+      viewerEl.updateHotspot({
+        name: slotName,
+        position: positionStr
+      });
+    } catch (_) {
+      // Fallback: data-position já foi atualizado no elemento
+    }
+  }
 }
 
 /**
@@ -53,35 +73,32 @@ function updateBoundingBoxDimensions() {
   const heightMm = Math.round(size.y * 1000);
   const widthMm = Math.round(size.z * 1000);
 
-  // Cota X (Comprimento)
-  viewerEl.updateHotspot({
-    name: "hotspot-dim-x",
-    position: `${center.x} ${center.y - y2} ${center.z + z2}`
-  });
-  const dimX = viewerEl.querySelector('[slot="hotspot-dim-x"]');
-  if (dimX) dimX.textContent = `C: ${lengthMm} mm`;
+  // Cota X (Comprimento - base frontal)
+  setDimensionHotspot(
+    "hotspot-dim-x",
+    `${center.x} ${center.y - y2} ${center.z + z2}`,
+    `C: ${lengthMm} mm`
+  );
 
-  // Cota Y (Altura)
-  viewerEl.updateHotspot({
-    name: "hotspot-dim-y",
-    position: `${center.x + x2} ${center.y} ${center.z + z2}`
-  });
-  const dimY = viewerEl.querySelector('[slot="hotspot-dim-y"]');
-  if (dimY) dimY.textContent = `A: ${heightMm} mm`;
+  // Cota Y (Altura - lateral direita)
+  setDimensionHotspot(
+    "hotspot-dim-y",
+    `${center.x + x2} ${center.y} ${center.z + z2}`,
+    `A: ${heightMm} mm`
+  );
 
-  // Cota Z (Largura)
-  viewerEl.updateHotspot({
-    name: "hotspot-dim-z",
-    position: `${center.x - x2} ${center.y - y2} ${center.z}`
-  });
-  const dimZ = viewerEl.querySelector('[slot="hotspot-dim-z"]');
-  if (dimZ) dimZ.textContent = `L: ${widthMm} mm`;
+  // Cota Z (Largura - lateral esquerda)
+  setDimensionHotspot(
+    "hotspot-dim-z",
+    `${center.x - x2} ${center.y - y2} ${center.z}`,
+    `L: ${widthMm} mm`
+  );
 
   applyDimensionsVisibility();
 }
 
 /**
- * Exibe ou oculta as cotas 3D e atualiza o texto do botão.
+ * Exibe ou oculta as cotas 3D e sincroniza o estado visual do botão #toggle-dimensions.
  */
 function applyDimensionsVisibility() {
   if (!viewerEl) return;
@@ -91,16 +108,22 @@ function applyDimensionsVisibility() {
   });
 
   if (toggleDimensionsBtn) {
-    toggleDimensionsBtn.textContent = dimensionsVisible
-      ? "Ocultar Cotas 3D"
-      : "Exibir Cotas 3D";
+    toggleDimensionsBtn.setAttribute("aria-pressed", String(dimensionsVisible));
+    toggleDimensionsBtn.classList.toggle("is-active", dimensionsVisible);
+
+    const labelSpan = toggleDimensionsBtn.querySelector("span");
+    if (labelSpan) {
+      labelSpan.textContent = dimensionsVisible ? "Ocultar Cotas 3D" : "Exibir Cotas 3D";
+    } else {
+      toggleDimensionsBtn.textContent = dimensionsVisible ? "Ocultar Cotas 3D" : "Exibir Cotas 3D";
+    }
   }
 }
 
 // Dispara sempre que um modelo .glb termina de carregar
 viewerEl?.addEventListener("load", updateBoundingBoxDimensions);
 
-// Alterna visibilidade das cotas
+// Alterna visibilidade das cotas ao clicar no botão
 toggleDimensionsBtn?.addEventListener("click", () => {
   dimensionsVisible = !dimensionsVisible;
   applyDimensionsVisibility();
