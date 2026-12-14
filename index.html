@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Dimensionador Industrial WebAR para pré-dimensionamento e visualização 3D em escala real 1:1 de equipamentos WEG." />
+  <meta name="description"
+    content="Dimensionador Industrial WebAR para pré-dimensionamento e visualização 3D em escala real 1:1 de equipamentos WEG." />
   <title>Dimensionador Industrial WebAR</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
 
   <!-- Motor 3D e WebAR Google <model-viewer> com escala travada em 1:1 -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
+
 <body>
   <div class="app-shell">
 
@@ -44,22 +49,10 @@
       </header>
 
       <!-- Visualizador 3D com escala física 1:1 (ar-scale="fixed") -->
-      <model-viewer
-        id="viewer"
-        src="assets/models/plc300.glb"
-        alt="Modelo 3D industrial em escala real 1:1"
-        ar
-        ar-modes="webxr scene-viewer quick-look"
-        ar-scale="fixed"
-        ar-placement="floor"
-        camera-controls
-        touch-action="pan-y"
-        shadow-intensity="1.35"
-        shadow-softness="0.65"
-        exposure="1.15"
-        tone-mapping="neutral"
-        camera-orbit="25deg 72deg auto"
-      >
+      <model-viewer id="viewer" src="assets/models/plc300.glb" alt="Modelo 3D industrial em escala real 1:1" ar
+        ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor" camera-controls
+        touch-action="pan-y" shadow-intensity="1.35" shadow-softness="0.65" exposure="1.15" tone-mapping="neutral"
+        camera-orbit="25deg 72deg auto">
         <button slot="ar-button" class="ar-cta-btn">
           Projetar em tamanho real (AR 1:1)
         </button>
@@ -80,7 +73,8 @@
       <aside id="hotspot-card" class="hotspot-popover hidden" aria-live="polite">
         <div class="popover-head">
           <span class="popover-tag">Ponto técnico</span>
-          <button type="button" id="btn-close-hotspot" class="popover-close" aria-label="Fechar detalhes">&times;</button>
+          <button type="button" id="btn-close-hotspot" class="popover-close"
+            aria-label="Fechar detalhes">&times;</button>
         </div>
         <h3 id="hotspot-title">Componente</h3>
         <p id="hotspot-desc"></p>
@@ -166,7 +160,44 @@
     </div>
   </div>
 
-  <script src="js/dimensions.js"></script>
+  <!-- Rodapé -->
+  <footer class="app-footer">
+    <span>ModelViewer</span>
+    <span>•</span>
+    <span>Projeção 1:1 via WebXR / Scene Viewer / Quick Look</span>
+  </footer>
+  </div>
+
+  <!-- Navegação UI da Página Inicial -> Visualizador -->
+  <script>
+    (function () {
+      var landing = document.getElementById("landing-screen");
+      var btnEnter = document.getElementById("btn-enter-app");
+      var btnBackHome = document.getElementById("btn-back-home");
+
+      if (btnEnter && landing) {
+        btnEnter.addEventListener("click", function () {
+          landing.classList.add("is-dismissed");
+          landing.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("landing-open");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          window.dispatchEvent(new Event("resize"));
+        });
+      }
+
+      if (btnBackHome && landing) {
+        btnBackHome.addEventListener("click", function () {
+          landing.classList.remove("is-dismissed");
+          landing.setAttribute("aria-hidden", "false");
+          document.body.classList.add("landing-open");
+          landing.scrollTop = 0;
+        });
+      }
+    })();
+  </script>
+
   <script src="js/app.js"></script>
+  <script src="js/dimensions.js"></script>
 </body>
+
 </html>
