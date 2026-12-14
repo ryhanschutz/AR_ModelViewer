@@ -3,32 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dimensionador Industrial WebAR para pré-dimensionamento e visualização 3D em escala real 1:1 de equipamentos WEG." />
   <title>Dimensionador Industrial WebAR</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Motor 3D e WebAR Google <model-viewer> com escala travada em 1:1 -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body>
-  <!--
-    ETAPA 2 — Desenvolvedor 2 (Front-end UI/UX)
-    Contrato de IDs alinhado com a Etapa 3 (js/app.js e js/dimensions.js):
-    - #viewer             : tag <model-viewer> com ar, ar-modes="webxr scene-viewer quick-look", ar-scale="fixed", camera-controls
-    - #machine-select     : <select> para escolher o equipamento
-    - #input-length       : <input type="number"> Comprimento livre (mm)
-    - #input-width        : <input type="number"> Largura livre (mm)
-    - #input-height       : <input type="number"> Altura livre (mm)
-    - #btn-validate       : botão para validar o envelope físico
-    - #status-badge       : área de retorno (Compatível / Incompatível)
-    - #btn-toggle-dims    : botão "Exibir/Ocultar Cotas" (dimensions.js)
-    - #specs-panel        : container para exibir ficha técnica (potencia, tensao, grauProtecao, pesoKg, dimensoesMm)
-    - #btn-qr-ar          : botão/modal de QR Code para teste rápido no celular (Etapa 4)
-  -->
+  <div class="app-shell">
 
-  <main>
-    <h1>Dimensionador Industrial WebAR</h1>
-    <p>Estrutura base pronta para desenvolvimento da Etapa 2 (UI/UX).</p>
-    <select id="machine-select"></select>
-    <model-viewer id="viewer" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls></model-viewer>
-  </main>
+    <!-- =====================================================================
+         PALCO PRINCIPAL — ESTÚDIO FOTOGRÁFICO WEG (HERO 3D + AR 1:1)
+         ===================================================================== -->
+    <section class="studio-stage" aria-label="Visualização 3D e Realidade Aumentada">
+
+      <!-- Marca oficial WEG no canto superior esquerdo (inspirada no catálogo) -->
+      <header class="studio-top">
+        <div class="studio-brand">
+          <img src="assets/images/weg-logo.png" alt="WEG" class="brand-logo" />
+          <span class="brand-context">Dimensionador Industrial WebAR</span>
+        </div>
+
+        <div class="studio-actions">
+          <button type="button" id="btn-toggle-dims" class="studio-btn" aria-pressed="false">
+            Exibir cotas
+          </button>
+          <button type="button" id="btn-reset-view" class="studio-btn">
+            Centralizar
+          </button>
+          <button type="button" id="btn-qr-ar" class="studio-btn studio-btn-navy">
+            Abrir no celular
+          </button>
+        </div>
+      </header>
+
+      <!-- Visualizador 3D com escala física 1:1 (ar-scale="fixed") -->
+      <model-viewer
+        id="viewer"
+        src="assets/models/plc300.glb"
+        alt="Modelo 3D industrial em escala real 1:1"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="fixed"
+        ar-placement="floor"
+        camera-controls
+        touch-action="pan-y"
+        shadow-intensity="1.35"
+        shadow-softness="0.65"
+        exposure="1.15"
+        tone-mapping="neutral"
+        camera-orbit="25deg 72deg auto"
+      >
+        <button slot="ar-button" class="ar-cta-btn">
+          Projetar em tamanho real (AR 1:1)
+        </button>
+
+        <div class="progress-bar" slot="progress-bar">
+          <div id="loader-fill" class="progress-fill"></div>
+        </div>
+      </model-viewer>
+
+      <!-- Tipografia editorial de estúdio na base do palco (inspirada na foto PLC300) -->
+      <div class="hero-caption" aria-live="polite">
+        <h1 id="hero-model-code" class="hero-code">PLC300</h1>
+        <p id="hero-model-name" class="hero-subtitle">Controlador lógico programável</p>
+        <p id="hero-model-category" class="hero-category">Automação e Controle (CLP)</p>
+      </div>
+
+      <!-- Cartão flutuante de inspeção ao clicar em um Hotspot 3D -->
+      <aside id="hotspot-card" class="hotspot-popover hidden" aria-live="polite">
+        <div class="popover-head">
+          <span class="popover-tag">Ponto técnico</span>
+          <button type="button" id="btn-close-hotspot" class="popover-close" aria-label="Fechar detalhes">&times;</button>
+        </div>
+        <h3 id="hotspot-title">Componente</h3>
+        <p id="hotspot-desc"></p>
+      </aside>
+
+    </section>
+
+    <!-- =====================================================================
+         PAINEL LATERAL DE ENGENHARIA — SELEÇÃO, ENVELOPE FÍSICO & FICHA
+         ===================================================================== -->
+    <aside class="engineering-rail" aria-label="Configuração e validação dimensional">
+
+      <!-- Bloco 1: Seleção do Equipamento -->
+      <section class="rail-section">
+        <label for="machine-select" class="field-heading">Equipamento industrial</label>
+        <select id="machine-select" class="machine-select"></select>
+        <div id="machine-pills" class="quick-pills" role="group" aria-label="Atalho de equipamentos"></div>
+      </section>
+
+      <!-- Bloco 2: Validador de Envelope Físico (C × L × A em mm) -->
+      <section class="rail-section">
+        <div class="section-title-row">
+          <h2>Espaço disponível no local</h2>
+          <span id="clearance-note" class="mono-hint">Folga: +100 mm</span>
+        </div>
+
+        <div class="dims-inputs">
+          <div class="dim-field">
+            <label for="input-length">Comprimento (mm)</label>
+            <input type="number" id="input-length" min="1" step="10" placeholder="Ex: 500" />
+          </div>
+          <div class="dim-field">
+            <label for="input-width">Largura (mm)</label>
+            <input type="number" id="input-width" min="1" step="10" placeholder="Ex: 400" />
+          </div>
+          <div class="dim-field">
+            <label for="input-height">Altura (mm)</label>
+            <input type="number" id="input-height" min="1" step="10" placeholder="Ex: 400" />
+          </div>
+        </div>
+
+        <button type="button" id="btn-validate" class="btn-primary-navy">
+          Validar compatibilidade física
+        </button>
+
+        <div id="status-badge" class="status-result status-neutral" role="status" aria-live="polite">
+          Informe as medidas livres da base ou painel para verificar a instalação.
+        </div>
+      </section>
+
+      <!-- Bloco 3: Ficha Técnica Real (data/machines.json) -->
+      <section class="rail-section rail-specs">
+        <div class="section-title-row">
+          <h2>Especificações técnicas</h2>
+          <span id="spec-id-tag" class="mono-hint">weg-plc300</span>
+        </div>
+
+        <dl id="specs-panel" class="specs-grid">
+          <!-- Populado dinamicamente por js/app.js -->
+        </dl>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <!-- Modal QR Code para abrir rapidamente no celular em AR -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="qr-title">Testar em Realidade Aumentada</h2>
+        <button type="button" id="btn-close-qr" class="popover-close" aria-label="Fechar modal">&times;</button>
+      </div>
+      <p class="modal-text">
+        Escaneie com a câmera do celular para abrir o link publicado e projetar o equipamento em escala real 1:1.
+      </p>
+      <div class="qr-box">
+        <img id="qr-img" src="" alt="QR Code para acesso mobile" width="188" height="188" />
+      </div>
+      <div class="qr-url">
+        <code id="qr-url-text"></code>
+      </div>
+    </div>
+  </div>
 
   <script src="js/dimensions.js"></script>
   <script src="js/app.js"></script>

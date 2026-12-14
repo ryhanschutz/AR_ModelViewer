@@ -6,3 +6,6 @@ Desktop.ini
 
 # Skills locais (não enviar para o repositório da avaliação)
 .claude/
+
+# Arquivos CAD brutos pesados (os .glb otimizados ficam em assets/models/)
+3d models/

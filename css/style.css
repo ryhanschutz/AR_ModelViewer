@@ -1,6 +1,669 @@
-/*
- * ETAPA 2 — Desenvolvedor 2 (Front-end UI/UX)
- * Arquivo de estilos principal do Dimensionador Industrial WebAR.
- * Implementar: layout responsivo (Desktop + Mobile), estilização do <model-viewer>,
- * badges de compatibilidade (.status-ok / .status-error) e hotspots 3D.
- */
+/* ==========================================================================
+   Dimensionador Industrial WebAR — Estilo Estúdio WEG (Showroom + Engenharia)
+   Inspiração: Palco com iluminação radial de estúdio branco/prata,
+               tipografia editorial leve para o código do equipamento,
+               e azul marinho WEG (#004B87) como único acento de marca.
+   ========================================================================== */
+
+:root {
+  --studio-center: #ffffff;
+  --studio-edge: #c7ccd2;
+  --rail-bg: #fafbfc;
+  --control-bg: #ffffff;
+  --border-line: #d7dce2;
+  --border-strong: #9aa3ae;
+
+  --ink-dark: #14181d;
+  --ink-mid: #4e5660;
+  --ink-muted: #767f8a;
+
+  --weg-navy: #004b87;
+  --weg-navy-hover: #003866;
+
+  --ok-text: #14532d;
+  --ok-bg: #dcfce7;
+  --ok-border: #86efac;
+
+  --err-text: #7f1d1d;
+  --err-bg: #fee2e2;
+  --err-border: #fca5a5;
+
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-sans);
+  color: var(--ink-dark);
+  background-color: var(--rail-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--weg-navy);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   SHELL PRINCIPAL (ESTÚDIO 3D À ESQUERDA + RAIL DE ENGENHARIA À DIREITA)
+   ========================================================================== */
+.app-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(340px, 430px);
+  min-height: 100vh;
+}
+
+/* ==========================================================================
+   PALCO DE ESTÚDIO RADIAL (INSPIRADO NA FOTO DO PLC300)
+   ========================================================================== */
+.studio-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 580px;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    var(--studio-center) 0%,
+    #eef0f3 48%,
+    var(--studio-edge) 100%
+  );
+  border-right: 1px solid var(--border-line);
+  overflow: hidden;
+}
+
+.studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  z-index: 10;
+}
+
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* Logo oficial WEG no canto superior esquerdo */
+.brand-logo {
+  height: 26px;
+  width: auto;
+  display: block;
+  opacity: 0.92;
+}
+
+.brand-context {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-mid);
+}
+
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.studio-btn {
+  border: 1px solid var(--border-strong);
+  background-color: rgba(255, 255, 255, 0.85);
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.42rem 0.85rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.studio-btn:hover {
+  background-color: #ffffff;
+  border-color: var(--ink-dark);
+}
+
+.studio-btn.active {
+  background-color: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: #ffffff;
+}
+
+.studio-btn-navy {
+  background-color: var(--weg-navy);
+  border-color: var(--weg-navy);
+  color: #ffffff;
+}
+
+.studio-btn-navy:hover {
+  background-color: var(--weg-navy-hover);
+  border-color: var(--weg-navy-hover);
+}
+
+/* Visualizador 3D centralizado no estúdio */
+model-viewer {
+  width: 100%;
+  flex: 1;
+  min-height: 360px;
+  --poster-color: transparent;
+}
+
+.progress-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: transparent;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--weg-navy);
+  transition: width 0.2s ease;
+}
+
+/* Botão nativo de AR */
+.ar-cta-btn {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: none;
+  background-color: var(--weg-navy);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 75, 135, 0.28);
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 15;
+}
+
+.ar-cta-btn:hover {
+  background-color: var(--weg-navy-hover);
+}
+
+/* Tipografia Editorial de Estúdio na base (igual ao "PLC300 / Controlador lógico programável / CLP + IHM") */
+.hero-caption {
+  text-align: center;
+  padding: 0.4rem 1.5rem 1.85rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hero-code {
+  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--ink-dark);
+}
+
+.hero-subtitle {
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 400;
+  color: var(--ink-mid);
+  margin-top: 0.2rem;
+}
+
+.hero-category {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  margin-top: 0.1rem;
+}
+
+/* ==========================================================================
+   HOTSPOTS 3D E COTAS DIMENSIONAIS DENTRO DO <model-viewer>
+   ========================================================================== */
+.hotspot-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--ink-dark);
+  border: 1.5px solid var(--weg-navy);
+  border-radius: 999px;
+  padding: 0.22rem 0.62rem 0.22rem 0.28rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(20, 24, 29, 0.16);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.hotspot-pin:hover,
+.hotspot-pin.active {
+  background-color: var(--weg-navy);
+  color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.hotspot-pin:not([data-visible]) {
+  opacity: 0.3;
+}
+
+.hotspot-num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--weg-navy);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  display: grid;
+  place-items: center;
+}
+
+.hotspot-pin:hover .hotspot-num,
+.hotspot-pin.active .hotspot-num {
+  background-color: #ffffff;
+  color: var(--weg-navy);
+}
+
+/* Etiquetas de Cotas 3D (X, Y, Z em mm) */
+.dim-tag {
+  background-color: rgba(20, 24, 29, 0.88);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.dim-tag.hidden-dim {
+  display: none;
+}
+
+/* Popover de detalhes do hotspot */
+.hotspot-popover {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  max-width: 310px;
+  background-color: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--weg-navy);
+  border-radius: 4px;
+  padding: 0.8rem 0.95rem;
+  box-shadow: 0 10px 26px rgba(20, 24, 29, 0.14);
+  z-index: 12;
+}
+
+.hotspot-popover.hidden {
+  display: none;
+}
+
+.popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.2rem;
+}
+
+.popover-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--weg-navy);
+}
+
+.popover-close {
+  background: none;
+  border: none;
+  color: var(--ink-mid);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.hotspot-popover h3 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.hotspot-popover p {
+  font-size: 0.8rem;
+  color: var(--ink-mid);
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   PAINEL LATERAL DE ENGENHARIA (SELEÇÃO + ENVELOPE + FICHA TÉCNICA)
+   ========================================================================== */
+.engineering-rail {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--rail-bg);
+}
+
+.rail-section {
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px solid var(--border-line);
+}
+
+.rail-section:last-child {
+  border-bottom: none;
+}
+
+.field-heading {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  margin-bottom: 0.45rem;
+}
+
+.machine-select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background-color: var(--control-bg);
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+}
+
+.quick-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+
+.quick-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  border: 1px solid var(--border-line);
+  background-color: var(--control-bg);
+  color: var(--ink-mid);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.5rem 0.35rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.quick-pill-thumb {
+  width: 56px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+
+.quick-pill:hover {
+  border-color: var(--weg-navy);
+  color: var(--weg-navy);
+}
+
+.quick-pill.active {
+  background-color: #eef4fa;
+  border-color: var(--weg-navy);
+  border-width: 1.5px;
+  color: var(--weg-navy);
+}
+
+.section-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.section-title-row h2 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+}
+
+.mono-hint {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+/* Inputs de dimensão */
+.dims-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.dim-field label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-mid);
+  margin-bottom: 0.25rem;
+}
+
+.dim-field input {
+  width: 100%;
+  padding: 0.48rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background-color: var(--control-bg);
+  color: var(--ink-dark);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+
+.btn-primary-navy {
+  width: 100%;
+  border: none;
+  background-color: var(--weg-navy);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 0.62rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 0.75rem;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary-navy:hover {
+  background-color: var(--weg-navy-hover);
+}
+
+.status-result {
+  padding: 0.68rem 0.8rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  line-height: 1.42;
+  border: 1px solid var(--border-line);
+}
+
+.status-neutral {
+  background-color: #f1f3f5;
+  color: var(--ink-mid);
+}
+
+.status-ok {
+  background-color: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+}
+
+.status-error {
+  background-color: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err-text);
+}
+
+/* Ficha Técnica */
+.specs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem 0.9rem;
+}
+
+.spec-row {
+  border-bottom: 1px solid var(--border-line);
+  padding-bottom: 0.4rem;
+}
+
+.spec-row.full {
+  grid-column: 1 / -1;
+}
+
+.spec-row dt {
+  font-size: 0.71rem;
+  color: var(--ink-muted);
+}
+
+.spec-row dd {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ink-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   MODAL QR CODE
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 24, 29, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  max-width: 390px;
+  width: 100%;
+  padding: 1.35rem;
+  box-shadow: 0 18px 42px rgba(20, 24, 29, 0.22);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.55rem;
+}
+
+.modal-head h2 {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.modal-text {
+  font-size: 0.82rem;
+  color: var(--ink-mid);
+  margin-bottom: 0.95rem;
+}
+
+.qr-box {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-line);
+  padding: 0.65rem;
+  border-radius: 4px;
+  width: fit-content;
+  margin: 0 auto 0.75rem;
+}
+
+.qr-url {
+  background-color: #f1f3f5;
+  border: 1px solid var(--border-line);
+  border-radius: 4px;
+  padding: 0.4rem 0.6rem;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.qr-url code {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-dark);
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE MOBILE
+   ========================================================================== */
+@media (max-width: 980px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-stage {
+    min-height: 490px;
+    border-right: none;
+    border-bottom: 1px solid var(--border-line);
+  }
+}
+
+@media (max-width: 560px) {
+  .studio-top {
+    padding: 0.85rem 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dims-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .hotspot-popover {
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
