@@ -19,7 +19,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const heroName = document.getElementById("hero-model-name");
   const heroCategory = document.getElementById("hero-model-category");
 
-  // Controles do palco 3D
+  // Controles do palco 3D e Câmera AR Universal (Tablets)
+  const studioStage = document.querySelector(".studio-stage");
+  const cameraFeed = document.getElementById("camera-feed");
+  const btnCameraAr = document.getElementById("btn-camera-ar");
   const btnToggleDims = document.getElementById("btn-toggle-dims");
   const btnResetView = document.getElementById("btn-reset-view");
   const hotspotCard = document.getElementById("hotspot-card");
@@ -283,6 +286,50 @@ document.addEventListener("DOMContentLoaded", () => {
     loaderFill.style.width = `${pct}%`;
     loaderFill.parentElement.style.opacity = pct >= 100 ? "0" : "1";
   });
+
+  // Modo Câmera ao Vivo (AR Universal via WebRTC para tablets sem ARCore/ARKit)
+  let cameraStream = null;
+
+  async function toggleCameraAr() {
+    if (cameraStream) {
+      cameraStream.getTracks().forEach((t) => t.stop());
+      cameraStream = null;
+      cameraFeed.srcObject = null;
+      cameraFeed.classList.add("hidden");
+      studioStage.classList.remove("camera-active");
+      btnCameraAr.classList.remove("active");
+      btnCameraAr.setAttribute("aria-pressed", "false");
+      btnCameraAr.textContent = "Câmera ao vivo";
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      statusBadge.className = "status-result status-error";
+      statusBadge.textContent = "Câmera indisponível neste navegador. Abra pelo link HTTPS do GitHub Pages.";
+      return;
+    }
+
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+      cameraFeed.srcObject = cameraStream;
+      cameraFeed.classList.remove("hidden");
+      studioStage.classList.add("camera-active");
+      btnCameraAr.classList.add("active");
+      btnCameraAr.setAttribute("aria-pressed", "true");
+      btnCameraAr.textContent = "Fechar câmera";
+    } catch (err) {
+      statusBadge.className = "status-result status-error";
+      statusBadge.textContent = "Permissão de câmera negada ou câmera não encontrada neste dispositivo.";
+      console.error("Erro ao abrir câmera:", err);
+    }
+  }
+
+  if (btnCameraAr) {
+    btnCameraAr.addEventListener("click", toggleCameraAr);
+  }
 
   // Modal QR Code
   btnQrAr.addEventListener("click", () => {

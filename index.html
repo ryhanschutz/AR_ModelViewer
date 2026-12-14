@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
 
   <!-- Motor 3D e WebAR Google <model-viewer> com escala travada em 1:1 -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
@@ -36,6 +36,9 @@
         </div>
 
         <div class="studio-actions">
+          <button type="button" id="btn-camera-ar" class="studio-btn" aria-pressed="false">
+            Câmera ao vivo
+          </button>
           <button type="button" id="btn-toggle-dims" class="studio-btn" aria-pressed="false">
             Exibir cotas
           </button>
@@ -47,6 +50,9 @@
           </button>
         </div>
       </header>
+
+      <!-- Feed da câmera traseira (Modo AR Universal para tablets sem ARCore/ARKit) -->
+      <video id="camera-feed" class="camera-feed hidden" autoplay playsinline muted></video>
 
       <!-- Visualizador 3D com escala física 1:1 (ar-scale="fixed") -->
       <model-viewer id="viewer" src="assets/models/plc300.glb" alt="Modelo 3D industrial em escala real 1:1" ar
@@ -196,8 +202,8 @@
     })();
   </script>
 
-  <script src="js/app.js"></script>
-  <script src="js/dimensions.js"></script>
+  <script src="js/dimensions.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 
 </html>
